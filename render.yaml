@@ -20,3 +20,20 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false                 # the address of the deployed front end, once it exists
+
+  # The web app (React + Vite), built once and served as static files. Free, never sleeps.
+  - type: web
+    name: maini-itsm-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite              # every address (e.g. /incidents/123) loads the app, so refreshing a page works
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION           # Vite needs Node 18 or newer
+        value: "20"
+      - key: VITE_API_URL
+        value: https://maini-itsm-api.onrender.com   # the back end above; baked into the build, so change it and redeploy if it moves
