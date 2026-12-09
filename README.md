@@ -41,49 +41,97 @@ from Resolved; incidents, problems and defects need no approval. Defects (bugs f
 same steps as incidents, with a severity (Critical, High, Medium, Low) and an environment instead of SLA clocks. Only changes and releases are approved (by an Administrator).
 The database enforces this, so no client can bypass it.
 
-## Run it locally
+## Running the application locally
 
-You need Python 3.11+ (tested on 3.13).
+The application has two parts: the **back end** (the server that holds the business logic and talks to the database) and the
+**front end** (the web pages you see in the browser). Start the back end first, then the front end.
+
+### Before you begin
+
+- Python 3.11 or later (tested on 3.13)
+- Node.js 20 or later
+- The Supabase project details (project URL and keys), which go into the back end's `.env` file
+
+### Step 1: Start the back end
+
+Open a terminal in the project folder and run the commands for your system.
+
+Windows (PowerShell):
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+copy .env.example .env
+```
+
+macOS or Linux:
 
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env                                       # then fill in the values
+cp .env.example .env
+```
+
+Open the new `.env` file and fill in the values (the comments in the file explain each one). Then start the server:
+
+```bash
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs: every endpoint can be tried there. To call the protected ones, get an
-access token by signing in, then click **Authorize** and paste the token (tokens expire after about an hour).
+The back end is now running at http://localhost:8000. Leave this terminal open.
+
+### Step 2: Start the front end
+
+Open a second terminal in the project folder:
 
 ```powershell
-# Windows PowerShell
+cd frontend
+copy .env.example .env
+npm install
+npm run dev
+```
+
+(On macOS or Linux, use `cp` instead of `copy`.)
+
+The front end is now running at http://localhost:5173. Open that address in a browser and sign in with a Supabase user
+that has a profile. The default setting in `frontend/.env`, `VITE_API_URL=http://localhost:8000`, already points to the back end.
+
+To create a production build, run `npm run build`. The output is placed in `frontend/dist`.
+
+### Allowing the front end to reach the back end
+
+The back end only accepts requests from addresses listed in its `CORS_ORIGINS` setting. The default already includes
+`http://localhost:5173` and `http://127.0.0.1:5173`, so no change is needed for local use.
+
+### Optional: Testing the API directly
+
+Every endpoint can be tried at http://localhost:8000/docs. Most endpoints require you to be signed in. To do this:
+
+1. Request an access token by signing in (commands below).
+2. In the API page, click **Authorize** and paste the token.
+
+Tokens expire after about one hour, after which a new one is needed.
+
+Windows (PowerShell):
+
+```powershell
 $r = Invoke-RestMethod -Method Post -Uri "https://<project-ref>.supabase.co/auth/v1/token?grant_type=password" `
   -Headers @{ apikey = "<anon key>" } -ContentType "application/json" `
   -Body '{"email":"<your email>","password":"<your password>"}'
 $r.access_token
 ```
+
+macOS or Linux:
+
 ```bash
-# macOS / Linux
 curl -s -X POST "https://<project-ref>.supabase.co/auth/v1/token?grant_type=password" \
   -H "apikey: <anon key>" -H "Content-Type: application/json" \
   -d '{"email":"<your email>","password":"<your password>"}'
 ```
-
-## Run the web app locally
-
-You need Node 20+. The back end must be running first (previous section).
-
-```powershell
-cd frontend
-copy .env.example .env      # VITE_API_URL=http://localhost:8000
-npm install
-npm run dev                 # http://localhost:5173, sign in with a Supabase user that has a profile
-npm run build               # production build into frontend/dist
-```
-
-The back end's `CORS_ORIGINS` must include the address the app runs on (default allows
-`http://localhost:5173` and `http://127.0.0.1:5173`).
 
 ## Self sign-up
 
