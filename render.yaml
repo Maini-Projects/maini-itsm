@@ -2,7 +2,7 @@
 # Render asks for the values marked sync:false; paste them there (they are not stored in this file).
 services:
   - type: web
-    name: maini-itsm-api
+    name: maini-itsm-backend
     runtime: python
     rootDir: backend
     plan: free                      # free services sleep when idle; the first request after a pause is slow
@@ -23,7 +23,7 @@ services:
 
   # The web app (React + Vite), built once and served as static files. Free, never sleeps.
   - type: web
-    name: maini-itsm-web
+    name: maini-itsm-frontend
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
